@@ -37,7 +37,7 @@ export function getAutoScheduledSeason(): SeasonMode {
 
   // 🎄 CHRISTMAS FESTIVE MODE SCHEDULE:
   // Active annually from November 30 (end of Nov) through December 26
-  if ((month === 11 && day >= 30) || (month === 12 && day <= 26)) {
+  if ((month === 11 && day >= 28) || (month === 12 && day <= 28)) {
     return 'christmas';
   }
 
