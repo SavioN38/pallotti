@@ -5,11 +5,13 @@ import {
   BookOpen,
   CalendarDays,
   Lightbulb,
+  MapPin,
   Music,
   Palette,
   Sparkles,
   Trophy,
   Users,
+  X,
 } from 'lucide-react';
 import { Reveal } from '@/components/Reveal';
 import { StatCounter } from '@/components/StatCounter';
@@ -82,19 +84,45 @@ const activities = [
   { icon: Lightbulb, title: 'Clubs & Societies', text: 'Science club, debate, robotics, eco-club, and more to explore.' },
 ];
 
-const events = [
+interface CalendarEvent {
+  date: string;
+  month: string;
+  title: string;
+  type: string;
+  isEldoria?: boolean;
+}
+
+const events: CalendarEvent[] = [
   { date: '24', month: 'JUN', title: 'New parent orientation', type: 'Community' },
   { date: '04', month: 'JUL', title: 'Independence Day programme', type: 'School event' },
   { date: '12', month: 'JUL', title: 'Inter-house athletics meet', type: 'Sport' },
   { date: '20', month: 'JUL', title: 'Annual art exhibition', type: 'Arts' },
 ];
 
-const christmasEvents = [
-  { date: '20', month: 'DEC', title: 'Annual School EXPO 2k26', type: 'School Calendar' },
+const christmasEvents: CalendarEvent[] = [
+  { date: '05', month: 'DEC', title: 'Eldoria — Annual School EXPO 2026', type: 'Annual Exhibition', isEldoria: true },
   { date: '23', month: 'DEC', title: 'Christmas Holidays & Winter Break Begins', type: 'School Calendar' },
   { date: '05', month: 'JAN', title: 'School Reopens for Term 2', type: 'School Calendar' },
   { date: '26', month: 'JAN', title: 'Republic Day Celebrations & Assembly', type: 'School Event' },
 ];
+
+function getEldoriaCountdown(): { show: boolean; badge: string } {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const eventDay = new Date(2026, 11, 5); // December 5, 2026
+  const diffDays = Math.round((eventDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+  if (diffDays > 1) {
+    return { show: true, badge: `${diffDays} Days to Go` };
+  }
+  if (diffDays === 1) {
+    return { show: true, badge: 'Tomorrow!' };
+  }
+  if (diffDays === 0) {
+    return { show: true, badge: 'Happening Today!' };
+  }
+  return { show: false, badge: '' };
+}
 
 const testimonials = [
   {
@@ -119,10 +147,21 @@ const HERO_START_POINTS = [6, 14, 31, 57, 90]; // 00:06, 00:14, 00:31, 00:57, 1:
 export function HomePage() {
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [videoReady, setVideoReady] = useState(false);
+  const [eldoriaModalOpen, setEldoriaModalOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const heroSectionRef = useRef<HTMLElement>(null);
   const { isChristmas, themeConfig } = useTheme();
   const currentEvents = isChristmas ? christmasEvents : events;
+  const eldoriaCountdown = getEldoriaCountdown();
+
+  useEffect(() => {
+    if (!eldoriaModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setEldoriaModalOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [eldoriaModalOpen]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -428,10 +467,50 @@ export function HomePage() {
             </div>
           </Reveal>
 
+          {eldoriaCountdown.show && (
+            <Reveal delay={80}>
+              <div
+                className="relative mt-8 overflow-hidden rounded-2xl border border-[#d7b76d]/40 p-6 text-white shadow-xl sm:mt-10 sm:p-8 lg:p-10"
+                style={{
+                  background: 'linear-gradient(135deg, var(--theme-primary-dark) 0%, var(--theme-primary) 100%)',
+                }}
+              >
+                <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+                  <div className="max-w-[680px]">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d7b76d] px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#173c46]">
+                        <Sparkles size={12} /> Annual School EXPO
+                      </span>
+                      <span className="inline-flex items-center rounded-full border border-[#f2d48e]/45 bg-white/10 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#f2d48e]">
+                        {eldoriaCountdown.badge}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 font-serif text-[28px] leading-tight tracking-[-0.02em] text-white sm:text-[38px]">
+                      Eldoria <em className="font-normal text-[#f2d48e]">2026</em>
+                    </h3>
+                    <p className="mt-2.5 text-[14px] leading-6 text-white/80 sm:text-[15px]">
+                      Join us on <strong className="text-[#f2d48e]">Saturday, December 5, 2026</strong> at the Pallotti Hill campus for a celebration of student innovation—featuring science &amp; robotics models, creative arts, literature, and interactive exhibits.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setEldoriaModalOpen(true)}
+                      className="group inline-flex items-center gap-2 rounded-full bg-[#d7b76d] px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.13em] text-[#173c46] shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f2d48e]"
+                    >
+                      Explore Eldoria <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          )}
+
           <div className="divide-y divide-[#cad5d2]">
-            {currentEvents.map((event, index) => (
-              <Reveal key={event.title} direction="left" delay={index * 80}>
-                <a href="#contact" className="group grid items-center gap-4 py-5 transition-transform duration-300 hover:translate-x-2 sm:gap-5 sm:py-6 md:grid-cols-[110px_1fr_auto] md:gap-10">
+            {currentEvents.map((event, index) => {
+              const rowContent = (
+                <>
                   <div className="flex items-center gap-3 text-[#af8742]">
                     <CalendarDays size={16} strokeWidth={1.5} className="sm:size-[18px]" />
                     <span className="font-serif text-[26px] sm:text-3xl">{event.date}</span>
@@ -442,9 +521,27 @@ export function HomePage() {
                     <h3 className="mt-1 font-serif text-[20px] text-[#173c46] sm:text-[24px]">{event.title}</h3>
                   </div>
                   <ArrowRight size={16} className="text-[#af8742] transition-transform duration-300 group-hover:translate-x-2 sm:size-[19px]" />
-                </a>
-              </Reveal>
-            ))}
+                </>
+              );
+
+              return (
+                <Reveal key={event.title} direction="left" delay={index * 80}>
+                  {event.isEldoria ? (
+                    <button
+                      type="button"
+                      onClick={() => setEldoriaModalOpen(true)}
+                      className="group grid w-full items-center gap-4 py-5 text-left transition-transform duration-300 hover:translate-x-2 sm:gap-5 sm:py-6 md:grid-cols-[110px_1fr_auto] md:gap-10"
+                    >
+                      {rowContent}
+                    </button>
+                  ) : (
+                    <a href="#contact" className="group grid items-center gap-4 py-5 transition-transform duration-300 hover:translate-x-2 sm:gap-5 sm:py-6 md:grid-cols-[110px_1fr_auto] md:gap-10">
+                      {rowContent}
+                    </a>
+                  )}
+                </Reveal>
+              );
+            })}
           </div>
         </section>
 
@@ -628,6 +725,90 @@ export function HomePage() {
 
         <AppFooter />
       </main>
+
+      {eldoriaModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="eldoria-modal-title"
+          onClick={() => setEldoriaModalOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-[#d7b76d]/40 bg-[#f6f5f0] text-[#173c46] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className="relative px-6 py-6 text-white sm:px-8"
+              style={{
+                background: 'linear-gradient(135deg, var(--theme-primary-dark) 0%, var(--theme-primary) 100%)',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setEldoriaModalOpen(false)}
+                aria-label="Close Eldoria details"
+                className="absolute right-4 top-4 rounded-full p-2 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <X size={18} />
+              </button>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d7b76d] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-[#173c46]">
+                <Sparkles size={12} /> Annual School EXPO 2026
+              </span>
+              <h3 id="eldoria-modal-title" className="mt-3 font-serif text-3xl text-white">
+                Eldoria <em className="font-normal text-[#f2d48e]">2026</em>
+              </h3>
+              <p className="mt-1 text-sm text-white/80">
+                Creativity, curiosity, and student innovation on display.
+              </p>
+            </div>
+
+            <div className="space-y-4 p-6 sm:p-8">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-[#cad5d2] bg-white p-3.5">
+                  <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-[#af8742]">
+                    <CalendarDays size={13} /> Date
+                  </p>
+                  <p className="mt-1 font-serif text-base text-[#173c46]">Saturday, Dec 5, 2026</p>
+                </div>
+                <div className="rounded-xl border border-[#cad5d2] bg-white p-3.5">
+                  <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-[#af8742]">
+                    <MapPin size={13} /> Venue
+                  </p>
+                  <p className="mt-1 font-serif text-base text-[#173c46]">Pallotti Hill Campus</p>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#cad5d2] bg-white p-4">
+                <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#af8742]">What to expect</p>
+                <ul className="mt-2 space-y-1.5 text-sm text-[#426069]">
+                  <li>• Science, mathematics, and robotics working models</li>
+                  <li>• Visual arts, crafts, and cultural showcases</li>
+                  <li>• Literature corners and interactive student stalls</li>
+                </ul>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+                <a
+                  href="https://maps.google.com/?q=Pallotti+Hill+Public+School+Mukkam"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#cad5d2] bg-white px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#173c46] transition-colors hover:border-[#af8742] hover:text-[#af8742]"
+                >
+                  Campus Map <CircleArrowOutUpRight size={13} />
+                </a>
+                <a
+                  href="#contact"
+                  onClick={() => setEldoriaModalOpen(false)}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#173c46] px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#f2d48e] transition-colors hover:bg-[#af8742] hover:text-white"
+                >
+                  Contact Office <ArrowRight size={13} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

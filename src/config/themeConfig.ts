@@ -3,10 +3,7 @@
  *
  * AUTOMATIC DATE SCHEDULING:
  * - Automatically activates 'christmas' or 'default' based on the current calendar date.
- * - Test schedule:
- *     - Oct 13, 2026 (Today): 'default' (Classic Petrol Teal)
- *     - Oct 14, 2026 (Tomorrow) onwards: 'christmas' (Regal Burgundy & Champagne Gold)
- * - Annual production Christmas window: December 1 to January 10.
+ * - Annual Christmas window: November 28 through December 28.
  */
 
 export type SeasonMode = 'default' | 'christmas';
@@ -36,7 +33,7 @@ export function getAutoScheduledSeason(): SeasonMode {
   const day = today.getDate();
 
   // 🎄 CHRISTMAS FESTIVE MODE SCHEDULE:
-  // Active annually from November 30 (end of Nov) through December 26
+  // Active annually from November 28 through December 28
   if ((month === 11 && day >= 28) || (month === 12 && day <= 28)) {
     return 'christmas';
   }

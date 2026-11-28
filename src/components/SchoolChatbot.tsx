@@ -85,6 +85,15 @@ const KNOWLEDGE_BASE: KnowledgeItem[] = [
     response: `**Management & Legacy:**\n\n• **Management:** Pallotti Hill Public School is founded and managed by the **Malabar Marian Trust** of the Pallottine Fathers.\n• Inspired by **St. Vincent Pallotti**, our motto is to nurture disciplined, compassionate, and intellectually enlightened global citizens.`,
   },
   {
+    keywords: ['eldoria', 'expo', 'exhibition', 'december 5', 'dec 5', 'science', 'stalls', 'project', 'projects'],
+    response: `✨ **Eldoria — Annual School EXPO 2026:**\n\n• **Date:** Saturday, December 5, 2026\n• **Venue:** Pallotti Hill Public School Campus, Agastianmuzhi, Mukkam\n• **Highlights:** Student-led science & robotics models, creative arts, literature, and interactive exhibits across all grades.\n• Parents, alumni, and well-wishers are warmly invited! Contact the school office for visitor timings.`,
+    actionLink: {
+      label: 'Open Campus Map',
+      href: 'https://maps.google.com/?q=Pallotti+Hill+Public+School+Mukkam',
+      isExternal: true,
+    },
+  },
+  {
     keywords: ['christmas', 'xmas', 'holiday', 'holidays', 'vacation', 'carol', 'carols', 'december'],
     response: `🎄 **Christmas Celebrations & Holidays:**\n\n• **Annual Carol Service:** Celebrated with music, pageantry, and choir performances before the winter break.\n• **Winter Vacation:** School remains closed for the Christmas holidays as per the CBSE & state academic calendar.\n• **Office Inquiries:** The administrative desk can be reached via phone for any urgent academic or admission inquiries.\n• Wishing all our students, parents, and alumni a blessed Christmas and a peaceful New Year!`,
     actionLink: {
@@ -100,6 +109,7 @@ const KNOWLEDGE_BASE: KnowledgeItem[] = [
 ];
 
 const QUICK_PROMPTS = [
+  'Eldoria EXPO details?',
   'Admission procedure?',
   'Fee structure details?',
   'School & office timings?',
